@@ -1,0 +1,10 @@
+node_modules/
+dist/
+cdk.out/
+*.tsbuildinfo
+infra/cdk.context.json
+.env
+.env.*
+.DS_Store
+__pycache__/
+.ssh/

@@ -1,0 +1,193 @@
+{
+  "about": "Model variants for node/serve.sh. Each entry pins a Hugging Face repository and revision, the number of nodes and the exact vLLM arguments. node/model_args.py turns an entry into the vLLM command line.",
+  "defaults": {
+    "vllmImage": "vllm/vllm-openai:v0.35.0-x86_64@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff",
+    "gpusPerNode": 8,
+    "instanceType": "g6.48xlarge",
+    "speculative": "auto"
+  },
+  "models": [
+    {
+      "id": "mistral-large-3-nvfp4",
+      "family": "mistral-large-3",
+      "precision": "NVFP4 weights (weight-only on NVIDIA L4 / Ada). The model card reports a performance drop above 64k context for the NVFP4 weights and recommends the FP8 weights there. Four hosts, TP8 inside each host x PP4 across hosts. BF16 KV cache: FP8 KV for this model on L4 needs a fix in vLLM's Triton MLA decode kernel (README).",
+      "huggingfaceId": "mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4",
+      "revision": "2f3376781cf6d0f98f271bac646dce31a10944e2",
+      "license": "Apache-2.0",
+      "gated": false,
+      "files": [
+        "*.json",
+        "*.safetensors",
+        "*.txt",
+        "*.jinja"
+      ],
+      "weightsGB": 403,
+      "nodes": 4,
+      "gpusPerReplica": 32,
+      "replicas": 1,
+      "args": [
+        "--tensor-parallel-size=8",
+        "--pipeline-parallel-size=4",
+        "--tokenizer-mode=mistral",
+        "--config-format=mistral",
+        "--load-format=mistral",
+        "--limit-mm-per-prompt.image=0",
+        "--enable-prefix-caching",
+        "--max-num-seqs=64",
+        "--max-num-batched-tokens=4096",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser=mistral",
+        "--enable-prompt-tokens-details",
+        "--override-generation-config={\"temperature\":0.1}",
+        "--max-model-len=65536",
+        "--gpu-memory-utilization=0.85"
+      ],
+      "env": {
+        "NCCL_ALGO": "Ring",
+        "NCCL_PROTO": "LL,Simple"
+      }
+    },
+    {
+      "id": "mistral-large-3-nvfp4-1node",
+      "family": "mistral-large-3",
+      "precision": "Reference run on one NVLink instance (p5.48xlarge or p5en.48xlarge, commercial Regions): same NVFP4 weights and args as the G6 entry, TP8 on one host, NCCL defaults (NVLink).",
+      "huggingfaceId": "mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4",
+      "revision": "2f3376781cf6d0f98f271bac646dce31a10944e2",
+      "license": "Apache-2.0",
+      "gated": false,
+      "files": [
+        "*.json",
+        "*.safetensors",
+        "*.txt",
+        "*.jinja"
+      ],
+      "weightsGB": 403,
+      "nodes": 1,
+      "gpusPerReplica": 8,
+      "replicas": 1,
+      "args": [
+        "--tensor-parallel-size=8",
+        "--tokenizer-mode=mistral",
+        "--config-format=mistral",
+        "--load-format=mistral",
+        "--limit-mm-per-prompt.image=0",
+        "--enable-prefix-caching",
+        "--max-num-seqs=64",
+        "--max-num-batched-tokens=4096",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser=mistral",
+        "--enable-prompt-tokens-details",
+        "--override-generation-config={\"temperature\":0.1}",
+        "--max-model-len=65536",
+        "--gpu-memory-utilization=0.85"
+      ]
+    },
+    {
+      "id": "mistral-large-3-fp8-1node",
+      "family": "mistral-large-3",
+      "precision": "Reference run on one p5en.48xlarge (8 x H200 141 GB, commercial Regions): FP8 weights (native FP8 on Hopper), TP8 on one host, NCCL defaults (NVLink).",
+      "huggingfaceId": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+      "revision": "51330c9da67945183568346369a07be224e5e1b0",
+      "license": "Apache-2.0",
+      "gated": false,
+      "files": [
+        "*.json",
+        "*.safetensors",
+        "*.txt",
+        "*.jinja"
+      ],
+      "weightsGB": 682,
+      "nodes": 1,
+      "gpusPerReplica": 8,
+      "replicas": 1,
+      "args": [
+        "--tensor-parallel-size=8",
+        "--tokenizer-mode=mistral",
+        "--config-format=mistral",
+        "--load-format=mistral",
+        "--limit-mm-per-prompt.image=0",
+        "--enable-prefix-caching",
+        "--max-num-seqs=64",
+        "--max-num-batched-tokens=4096",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser=mistral",
+        "--enable-prompt-tokens-details",
+        "--override-generation-config={\"temperature\":0.1}",
+        "--max-model-len=65536",
+        "--gpu-memory-utilization=0.85"
+      ]
+    },
+    {
+      "id": "mistral-large-3-fp8-pp2",
+      "family": "mistral-large-3",
+      "precision": "Reference run on two p5.48xlarge (8 x H100 80 GB each, NVLink inside, 32 EFA with GPUDirect RDMA between hosts): FP8 weights (682 GB) do not fit one 640 GB host, TP8 inside each host x PP2 across hosts, NCCL defaults.",
+      "huggingfaceId": "mistralai/Mistral-Large-3-675B-Instruct-2512",
+      "revision": "51330c9da67945183568346369a07be224e5e1b0",
+      "license": "Apache-2.0",
+      "gated": false,
+      "files": [
+        "*.json",
+        "*.safetensors",
+        "*.txt",
+        "*.jinja"
+      ],
+      "weightsGB": 682,
+      "nodes": 2,
+      "gpusPerReplica": 16,
+      "replicas": 1,
+      "args": [
+        "--tensor-parallel-size=8",
+        "--pipeline-parallel-size=2",
+        "--tokenizer-mode=mistral",
+        "--config-format=mistral",
+        "--load-format=mistral",
+        "--limit-mm-per-prompt.image=0",
+        "--enable-prefix-caching",
+        "--max-num-seqs=64",
+        "--max-num-batched-tokens=4096",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser=mistral",
+        "--enable-prompt-tokens-details",
+        "--override-generation-config={\"temperature\":0.1}",
+        "--max-model-len=65536",
+        "--gpu-memory-utilization=0.85"
+      ]
+    },
+    {
+      "id": "mistral-large-3-nvfp4-pp2",
+      "family": "mistral-large-3",
+      "precision": "Reference run on two p5.48xlarge: same NVFP4 weights and args as the G6 entry, TP8 x PP2, NCCL defaults.",
+      "huggingfaceId": "mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4",
+      "revision": "2f3376781cf6d0f98f271bac646dce31a10944e2",
+      "license": "Apache-2.0",
+      "gated": false,
+      "files": [
+        "*.json",
+        "*.safetensors",
+        "*.txt",
+        "*.jinja"
+      ],
+      "weightsGB": 403,
+      "nodes": 2,
+      "gpusPerReplica": 16,
+      "replicas": 1,
+      "args": [
+        "--tensor-parallel-size=8",
+        "--pipeline-parallel-size=2",
+        "--tokenizer-mode=mistral",
+        "--config-format=mistral",
+        "--load-format=mistral",
+        "--limit-mm-per-prompt.image=0",
+        "--enable-prefix-caching",
+        "--max-num-seqs=64",
+        "--max-num-batched-tokens=4096",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser=mistral",
+        "--enable-prompt-tokens-details",
+        "--override-generation-config={\"temperature\":0.1}",
+        "--max-model-len=65536",
+        "--gpu-memory-utilization=0.85"
+      ]
+    }
+  ]
+}

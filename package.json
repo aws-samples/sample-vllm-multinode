@@ -1,0 +1,15 @@
+{
+  "name": "sample-vllm-multinode",
+  "version": "0.1.0",
+  "description": "Run one LLM across several Amazon EC2 G6 instances with vLLM, pipeline parallelism over EFA",
+  "private": true,
+  "license": "MIT-0",
+  "author": "Amazon Web Services",
+  "workspaces": ["infra"],
+  "scripts": {
+    "build": "npm run build -w infra",
+    "test": "npm test -w infra && python3 -m unittest discover -s tests",
+    "synth": "npm run synth -w infra",
+    "lint:sh": "shellcheck -x scripts/*.sh node/*.sh infra/lib/*.sh"
+  }
+}
