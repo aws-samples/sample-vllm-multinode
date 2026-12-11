@@ -447,6 +447,9 @@ Without `-c amiId=...` the synthesized template takes the AMI from a stack param
 
 This sample is licensed under the MIT-0 License. See [LICENSE](LICENSE).
 
+**Author:** Michel Bosch<br>
+**Reviewer:** Ben Freiberg, Ivo Kammerath
+
 The model weights and the container image are not part of this repository; both are
 downloaded at run time. Review their licenses before you use them:
 
